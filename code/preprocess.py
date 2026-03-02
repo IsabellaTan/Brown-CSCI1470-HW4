@@ -52,7 +52,26 @@ def get_data(file_path, classes):
     labels: np.ndarray = np.array(unpickled_file[b'labels'])
 
     # TODO: Extract only the data that matches the corresponding classes we want
-    raise NotImplementedError("Implement me!")
+    mask = np.isin(labels, classes)
+    inputs = inputs[mask]
+    labels = labels[mask]
+
+    # reshape to (N, 3, 32, 32)
+    inputs = inputs.reshape(-1, 3, 32, 32)
+
+    # normalize to [0,1]
+    inputs = inputs.astype(np.float32) / 255.0
+
+    new_labels = np.zeros_like(labels)
+    for i, cls in enumerate(classes):
+        new_labels[labels == cls] = i
+
+    # covert PyTorch tensor
+    inputs_tensor = torch.tensor(inputs, dtype=torch.float32)
+    labels_tensor = torch.tensor(new_labels, dtype=torch.int64)
+
+    return inputs_tensor, labels_tensor
+
 
 
 if __name__ == "__main__":
