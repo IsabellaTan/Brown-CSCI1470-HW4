@@ -8,7 +8,7 @@ class CifarModel(nn.Module, ABC):
         super(CifarModel, self).__init__()
         self.loss_list = []
         # TODO: Initialize loss function
-        self.loss_func = None
+        self.loss_func = nn.CrossEntropyLoss()
 
     @abstractmethod
     def forward(self, inputs):
@@ -25,7 +25,7 @@ class CifarModel(nn.Module, ABC):
         :return: the loss of the model as a Tensor
         """
         # TODO: Implement the loss function
-        raise NotImplementedError("Method not implemented")
+        return self.loss_func(logits, labels)
 
     def accuracy(self, logits, labels):
         """
@@ -36,4 +36,7 @@ class CifarModel(nn.Module, ABC):
         :return: the accuracy of the model as a Tensor
         """
         # TODO: Implement the accuracy function
-        raise NotImplementedError("Method not implemented")
+        preds = torch.argmax(logits, dim=1)
+        correct = (preds == labels).float()
+        acc = correct.mean()
+        return acc

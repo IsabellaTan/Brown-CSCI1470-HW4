@@ -33,6 +33,7 @@ class ManualConv2d(nn.Module):
         self.padding = padding
         self.use_bias = use_bias
         self.bias = None
+        self.trainable = trainable
 
         # NOTE: DO NOT EDIT
         self._initalize_weights()
@@ -98,4 +99,48 @@ class ManualConv2d(nn.Module):
                            f"but filter expects {filter_in_channels}")
 
         # TODO: Implement the convolution operation
-        raise NotImplementedError("Implement me!")
+        stride = self.stride
+        padding = self.padding
+
+        # Padding 
+        if padding > 0:
+            inputs = F.pad(inputs, (padding, padding, padding, padding))
+
+        # Updated dimensions after padding
+        _, _, padded_height, padded_width = inputs.shape
+
+        # Output dimensions
+        out_height = (padded_height - filter_height) // stride + 1
+        out_width = (padded_width - filter_width) // stride + 1
+
+        # Initialize output tensor
+        output = torch.zeros(
+            (num_examples, filter_out_channels, out_height, out_width),
+            device=inputs.device,
+            dtype=inputs.dtype
+        )
+
+        # Perform convolution
+        for n in range(num_examples):
+            for oc in range(filter_out_channels):
+                for i in range(out_height):
+                    for j in range(out_width):
+
+                        h_start = i * stride
+                        h_end = h_start + filter_height
+                        w_start = j * stride
+                        w_end = w_start + filter_width
+
+                        input_patch = inputs[n, :, h_start:h_end, w_start:w_end]
+
+                        output[n, oc, i, j] = torch.sum(
+                            input_patch * self.filters[oc]
+                        )
+
+                if self.use_bias:
+                    output[n, oc] += self.bias[oc]
+
+        return output
+
+
+
