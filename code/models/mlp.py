@@ -21,14 +21,26 @@ class MLP(CifarModel):
         super(MLP, self).__init__()
 
         # Initialize all hyperparameters
-        self.input_width = ???
-        self.input_height = ???
-        self.image_channels = ???
+        self.input_width = 32
+        self.input_height = 32
+        self.image_channels = 3
         self.num_classes = len(class_idxs)
         self.hidden_layer_size = 128 # feel free to change this ;)
         self.batch_size = 64 # feel free to change this ;)
 
         # TODO: Initialize your layers here
+        self.flatten = nn.Flatten()
+        self.fc1 = nn.Linear(
+            self.input_width * self.input_height * self.image_channels,
+            self.hidden_layer_size
+        )
+        self.fc2 = nn.Linear(
+            self.hidden_layer_size,
+            self.num_classes
+        )
+
+        # Optional dropout (good practice)
+        self.dropout = nn.Dropout(p=0.3)
 
     def forward(self, inputs):
         """
@@ -37,4 +49,10 @@ class MLP(CifarModel):
         :return: logits, a matrix of shape (num_inputs, num_classes)
         """
         # TODO: Implement your forward pass here
-        raise NotImplementedError("Implement me!")
+        x = self.flatten(inputs)
+        x = self.fc1(x)
+        x = F.relu(x)
+        x = self.dropout(x)
+        logits = self.fc2(x)
+
+        return logits
